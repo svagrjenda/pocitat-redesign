@@ -1,0 +1,3210 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pocitat.cz – Redesign (Funkční UI prototyp D1–D6)</title>
+  <style>
+    :root {
+      --navy: #0F172A;
+      --slate-900: #1E293B;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748B;
+      --border: #CBD5E1;
+      --border-light: #E2E8F0;
+      --bg-soft: #F1F5F9;
+      --bg-page: #F8FAFC;
+      --white: #FFFFFF;
+      --primary: #2563EB;
+      --primary-dark: #1D4ED8;
+      --primary-light: #EFF6FF;
+      --green: #059669;
+      --green-light: #ECFDF5;
+      --cyan: #0891B2;
+      --purple: #7C3AED;
+      --purple-light: #F5F3FF;
+      --red: #DC2626;
+      --red-light: #FEF2F2;
+      --amber: #D97706;
+      --amber-light: #FFFBEB;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--navy);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Accessibility focus */
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* ================= HEADER (D1, D4) ================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand span.tld { color: var(--primary); }
+
+    /* Global Search (D1) */
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 420px;
+    }
+
+    .search-input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--slate-500);
+      pointer-events: none;
+      font-size: 0.95rem;
+    }
+
+    #global-search {
+      width: 100%;
+      padding: 9px 44px 9px 36px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      color: var(--navy);
+      background: var(--bg-page);
+      transition: all 0.15s ease;
+    }
+
+    #global-search:focus {
+      background: var(--white);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      outline: none;
+    }
+
+    .kbd-hint {
+      position: absolute;
+      right: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--slate-500);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      pointer-events: none;
+    }
+
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      max-height: 360px;
+      overflow-y: auto;
+      display: none;
+      z-index: 200;
+    }
+
+    .search-dropdown.open { display: block; }
+
+    .search-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--bg-soft);
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover, .search-item.active { background: var(--primary-light); }
+
+    .search-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .search-item-title {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.92rem;
+    }
+
+    .search-item-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--slate-700);
+      white-space: nowrap;
+    }
+
+    .search-item-desc {
+      font-size: 0.8rem;
+      color: var(--slate-600);
+    }
+
+    .search-empty {
+      padding: 14px;
+      text-align: center;
+      color: var(--slate-500);
+      font-size: 0.88rem;
+    }
+
+    /* Main Nav */
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-700);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover { background: var(--bg-soft); color: var(--navy); }
+    .nav-btn.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .fav-header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #FDE68A;
+      background: var(--amber-light);
+      color: #92400E;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .fav-header-btn:hover { background: #FEF3C7; }
+
+    .ux-badge-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--slate-700);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .ux-badge-toggle.active {
+      border-color: var(--purple);
+      background: var(--purple-light);
+      color: var(--purple);
+    }
+
+    /* Optional D1-D6 overlay badges (toggleable for HCI defense) */
+    .d-tag {
+      display: none;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--purple);
+      color: var(--white);
+      vertical-align: middle;
+      margin-left: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    body.show-d-tags .d-tag { display: inline-block; }
+
+    /* ================= MAIN CONTAINER ================= */
+    main {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      flex: 1;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Breadcrumbs (D4) */
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--slate-500);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumbs button {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .breadcrumbs button:hover { text-decoration: underline; }
+    .breadcrumbs .current { color: var(--slate-700); font-weight: 600; }
+
+    /* Hero Heading (D4) */
+    .page-header {
+      margin-bottom: 22px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-header h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .page-subtitle {
+      margin: 0;
+      color: var(--slate-600);
+      font-size: 0.98rem;
+    }
+
+    /* ================= HOME: CALCULATOR + HISTORY (D2, D3) ================= */
+    .home-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.45fr) minmax(280px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .calc-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .calc-tabs {
+      display: inline-flex;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .calc-tab {
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .calc-tab.active {
+      background: var(--white);
+      color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .calc-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .deg-toggle {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--slate-700);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .deg-toggle.visible { display: inline-flex; }
+    .deg-toggle:hover { border-color: var(--primary); color: var(--primary); }
+
+    .help-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--slate-700);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .help-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* 2-line Display (D2) */
+    .calc-display {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      position: relative;
+      min-height: 98px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .display-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 24px;
+    }
+
+    .display-expr {
+      font-size: 0.92rem;
+      color: #94A3B8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      text-align: right;
+    }
+
+    .display-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .copy-display-btn {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.1);
+      color: #E2E8F0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .copy-display-btn:hover {
+      background: rgba(255,255,255,0.22);
+      color: var(--white);
+    }
+
+    .display-value {
+      font-size: 2.05rem;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: -0.02em;
+      text-align: right;
+      overflow-x: auto;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .calc-error-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--red-light);
+      border: 1px solid #FECACA;
+      color: var(--red);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .calc-error-banner.visible { display: block; }
+
+    /* Scientific Row */
+    .sci-grid {
+      display: none;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .sci-grid.open { display: grid; }
+
+    .sci-btn {
+      padding: 10px 4px;
+      border-radius: 8px;
+      border: 1px solid #DDD6FE;
+      background: var(--purple-light);
+      color: #5B21B6;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .sci-btn:hover { background: #EDE9FE; border-color: var(--purple); }
+
+    /* Standard Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+    }
+
+    .key-btn {
+      padding: 14px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--white);
+      color: var(--navy);
+      font-size: 1.04rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.1s;
+    }
+
+    .key-btn:hover { background: var(--bg-soft); transform: translateY(-1px); }
+    .key-btn:active { transform: translateY(0); }
+
+    .key-op {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: #BFDBFE;
+    }
+
+    .key-op:hover { background: #DBEAFE; }
+
+    .key-danger {
+      background: var(--red-light);
+      color: var(--red);
+      border-color: #FECACA;
+    }
+
+    .key-danger:hover { background: #FEE2E2; }
+
+    .key-warn {
+      background: var(--amber-light);
+      color: #B45309;
+      border-color: #FDE68A;
+    }
+
+    .key-warn:hover { background: #FEF3C7; }
+
+    .key-eq {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      border: none;
+      font-size: 1.2rem;
+    }
+
+    .key-eq:hover { filter: brightness(1.06); background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+
+    .calc-kbd-note {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--slate-500);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* History Panel (D3) */
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 350px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-page);
+      cursor: pointer;
+      transition: all 0.14s;
+      text-align: left;
+      width: 100%;
+    }
+
+    .history-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .history-expr {
+      font-size: 0.82rem;
+      color: var(--slate-600);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .history-res {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--navy);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--slate-500);
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--slate-700);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: var(--bg-soft); color: var(--navy); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    /* Favorites Strip & Category Explorer on Home (D4) */
+    .section-block {
+      margin-top: 26px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .fav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-light);
+      background: var(--white);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+    }
+
+    .fav-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .fav-pill .star { color: var(--amber); }
+
+    .cat-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .cat-tile {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cat-tile:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    .cat-tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .cat-tile-title { font-weight: 800; font-size: 1rem; color: var(--navy); }
+    .cat-count {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .cat-tile-desc { font-size: 0.83rem; color: var(--slate-600); margin: 0; }
+
+    /* ================= VIEW 2: CATEGORY GRID (D4, D5) ================= */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--white);
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      margin-bottom: 18px;
+    }
+
+    .topic-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-page);
+      color: var(--slate-700);
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .chip:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .chip.active {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+
+    .local-filter-input {
+      padding: 8px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      min-width: 240px;
+      flex: 0 1 280px;
+    }
+
+    .local-filter-input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .calc-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .calc-card {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+
+    .calc-card:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    .calc-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .calc-card-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .star-btn {
+      border: none;
+      background: transparent;
+      font-size: 1.25rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 4px;
+      color: var(--slate-500);
+      border-radius: 6px;
+    }
+
+    .star-btn:hover { background: var(--amber-light); }
+    .star-btn.starred { color: var(--amber); }
+
+    .calc-card h3 {
+      margin: 6px 0 4px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .calc-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--slate-600);
+    }
+
+    .calc-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding-top: 8px;
+      border-top: 1px solid var(--bg-soft);
+    }
+
+    /* ================= VIEW 3: CALCULATOR DETAIL (D4, D6) ================= */
+    .detail-fav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--slate-700);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .detail-fav-btn.starred {
+      border-color: #F59E0B;
+      background: var(--amber-light);
+      color: #92400E;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .form-group label .req { color: var(--red); margin-left: 2px; }
+
+    /* Permanent unit suffix input (D6) */
+    .input-unit-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--white);
+      transition: all 0.15s;
+    }
+
+    .input-unit-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .input-unit-wrap.invalid {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    .input-unit-wrap input, .input-unit-wrap select {
+      flex: 1;
+      border: none;
+      padding: 11px 13px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--navy);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .input-unit-wrap input:focus, .input-unit-wrap select:focus { outline: none; }
+
+    .unit-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 13px;
+      background: var(--bg-soft);
+      border-left: 1px solid var(--border-light);
+      color: var(--slate-700);
+      font-weight: 700;
+      font-size: 0.86rem;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .field-error {
+      margin-top: 5px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--red);
+      display: none;
+    }
+
+    .field-error.visible { display: block; }
+
+    .valid-banner {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--green-light);
+      border: 1px solid #A7F3D0;
+      color: var(--green);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .valid-banner.has-error {
+      background: var(--red-light);
+      border-color: #FECACA;
+      color: var(--red);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Result Panel (D6) */
+    .result-card {
+      background: linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 100%);
+      border: 1.5px solid #BFDBFE;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-primary {
+      background: var(--primary-light);
+      border: 1px solid #BFDBFE;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .result-primary-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-bottom: 4px;
+    }
+
+    .result-primary-val {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .result-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 12px;
+    }
+
+    .metric-label { font-size: 0.78rem; color: var(--slate-500); font-weight: 600; }
+    .metric-val { font-size: 1.12rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    /* Formula Collapsible (D6) */
+    details.formula-box {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: var(--bg-page);
+      padding: 11px 14px;
+    }
+
+    details.formula-box summary {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--navy);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .formula-content {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.86rem;
+      color: var(--slate-700);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.65;
+    }
+
+    /* BMI visual bar */
+    .bmi-scale {
+      margin: 12px 0 16px;
+    }
+
+    .bmi-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38BDF8 0%, #10B981 30%, #F59E0B 65%, #EF4444 100%);
+      position: relative;
+      margin-bottom: 6px;
+    }
+
+    .bmi-marker {
+      position: absolute;
+      top: -4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 3px solid var(--white);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      transform: translateX(-50%);
+      transition: left 0.25s ease;
+    }
+
+    .bmi-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--slate-500);
+      font-weight: 600;
+    }
+
+    /* Checkboxes for generator */
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--slate-700);
+      cursor: pointer;
+    }
+
+    /* ================= MODAL & POPOVER & TOAST ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+
+    .shortcut-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .shortcut-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .shortcut-table kbd {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10B981;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--white);
+      border-top: 1px solid var(--border-light);
+      padding: 16px 20px;
+      font-size: 0.82rem;
+      color: var(--slate-500);
+    }
+
+    .footer-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-inner a { color: var(--slate-600); text-decoration: none; }
+    .footer-inner a:hover { color: var(--primary); text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .home-grid, .detail-grid { grid-template-columns: 1fr; }
+      .calc-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .calc-cards-grid { grid-template-columns: 1fr; }
+      .sci-grid { grid-template-columns: repeat(4, 1fr); }
+      .header-inner { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER (D1, D4) ================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" id="brand-home-btn" aria-label="Přejít na úvodní stránku pocitat.cz">
+        <span class="brand-icon" aria-hidden="true">÷</span>
+        <span>pocitat<span class="tld">.cz</span></span>
+      </button>
+
+      <div class="search-wrap" role="search">
+        <div class="search-input-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="global-search"
+            placeholder="Hledat ze 151 kalkulaček..."
+            autocomplete="off"
+            aria-label="Globální vyhledávání kalkulaček"
+            aria-controls="search-dropdown"
+          />
+          <span class="kbd-hint" aria-hidden="true">/</span>
+        </div>
+        <div id="search-dropdown" class="search-dropdown" role="listbox" aria-label="Návrhy kalkulaček"></div>
+        <span class="d-tag" style="position:absolute;top:-10px;right:-6px;">D1</span>
+      </div>
+
+      <nav class="main-nav" aria-label="Hlavní kategorie kalkulaček">
+        <button class="nav-btn active" data-nav="home">Domů</button>
+        <button class="nav-btn" data-nav="cat" data-cat="fitness">Fitness</button>
+        <button class="nav-btn" data-nav="cat" data-cat="financni">Finanční</button>
+        <button class="nav-btn" data-nav="cat" data-cat="matematicke">Matematické</button>
+        <button class="nav-btn" data-nav="cat" data-cat="fyzikalni">Fyzikální</button>
+        <button class="nav-btn" data-nav="cat" data-cat="ostatni">Ostatní</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="fav-header-btn" id="open-favs-btn" aria-label="Zobrazit oblíbené kalkulačky">
+          <span>★</span>
+          <span id="fav-count-label">(3)</span>
+        </button>
+        <button class="ux-badge-toggle" id="toggle-d-tags" title="Zobrazit štítky zapracovaných doporučení D1–D6 pro obhajobu HCI">
+          Štítky D1–D6
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= VIEW 1: HOME (WF 1B: D1, D2, D3, D4) ================= -->
+    <section id="view-home" class="view active" aria-labelledby="home-h1">
+      <div class="page-header">
+        <div>
+          <h1 id="home-h1">
+            Online kalkulačky a rychlé výpočty zdarma
+            <span class="d-tag">D4</span>
+          </h1>
+          <p class="page-subtitle">Základní i vědecká kalkulačka s historií a 151 specializovanými nástroji bez registrace.</p>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <!-- Calculator Card -->
+        <div class="card" aria-label="Hlavní kalkulačka">
+          <div class="calc-topbar">
+            <div class="calc-tabs" role="tablist" aria-label="Režim kalkulačky">
+              <button class="calc-tab active" id="tab-standard" role="tab" aria-selected="true">Standardní</button>
+              <button class="calc-tab" id="tab-scientific" role="tab" aria-selected="false">Vědecká</button>
+            </div>
+            <div class="calc-tools">
+              <button class="deg-toggle" id="deg-rad-btn" aria-label="Přepnout stupně a radiány" title="Aktuální jednotka úhlů pro sin, cos, tan">Úhly: DEG</button>
+              <button class="help-btn" id="open-help-btn" aria-label="Nápověda a klávesové zkratky" title="Klávesové zkratky a nápověda">?</button>
+              <span class="d-tag">D2 · D3</span>
+            </div>
+          </div>
+
+          <div class="calc-display" aria-live="polite">
+            <div class="display-top">
+              <span style="font-size:0.72rem;color:#64748B;font-weight:700;text-transform:uppercase;">Výraz</span>
+              <div class="display-expr" id="calc-expr">1 250 × 1,21 =</div>
+            </div>
+            <div class="display-bottom">
+              <button class="copy-display-btn" id="copy-calc-btn" aria-label="Zkopírovat výsledek do schránky">📋 Kopírovat</button>
+              <div class="display-value" id="calc-value">1 512,50</div>
+            </div>
+          </div>
+
+          <div class="calc-error-banner" id="calc-error" role="alert"></div>
+
+          <!-- Scientific functions (UC2 with Czech tooltips!) -->
+          <div class="sci-grid" id="sci-grid" aria-label="Vědecké funkce">
+            <button class="sci-btn" data-sci="sin" title="Sinus úhlu (dle přepínače DEG/RAD)" aria-label="Sinus">sin</button>
+            <button class="sci-btn" data-sci="cos" title="Kosinus úhlu (dle přepínače DEG/RAD)" aria-label="Kosinus">cos</button>
+            <button class="sci-btn" data-sci="tan" title="Tangens úhlu (dle přepínače DEG/RAD)" aria-label="Tangens">tan</button>
+            <button class="sci-btn" data-sci="log" title="Desítkový logaritmus log10(x)" aria-label="Desítkový logaritmus">log</button>
+            <button class="sci-btn" data-sci="ln" title="Přirozený logaritmus ln(x)" aria-label="Přirozený logaritmus">ln</button>
+            <button class="sci-btn" data-sci="sqrt" title="Druhá odmocnina √x" aria-label="Druhá odmocnina">√x</button>
+            <button class="sci-btn" data-sci="sq" title="Druhá mocnina x²" aria-label="Druhá mocnina">x²</button>
+            <button class="sci-btn" data-sci="pow" title="Umocnění x na y (x^y)" aria-label="Umocnění">xʸ</button>
+            <button class="sci-btn" data-sci="inv" title="Převrácená hodnota 1/x" aria-label="Převrácená hodnota">1/x</button>
+            <button class="sci-btn" data-sci="fact" title="Faktoriál celého nezáporného čísla n!" aria-label="Faktoriál">n!</button>
+            <button class="sci-btn" data-sci="pi" title="Ludolfovo číslo π ≈ 3,14159265" aria-label="Konstanta pí">π</button>
+            <button class="sci-btn" data-sci="e" title="Eulerovo číslo e ≈ 2,71828182" aria-label="Eulerovo číslo">e</button>
+          </div>
+
+          <!-- Standard Keypad (D2, D4 aria-labels) -->
+          <div class="keypad" aria-label="Klávesnice kalkulačky">
+            <button class="key-btn key-danger" data-act="C" aria-label="Vymazat celý výpočet (C)">C</button>
+            <button class="key-btn key-warn" data-act="CE" aria-label="Vymazat aktuální vstup (CE)">CE</button>
+            <button class="key-btn key-warn" data-act="BACK" aria-label="Smazat poslední znak (Backspace)">⌫</button>
+            <button class="key-btn key-op" data-act="PCT" aria-label="Procenta">%</button>
+            <button class="key-btn key-op" data-op="/" aria-label="Dělení">÷</button>
+
+            <button class="key-btn" data-num="7" aria-label="Číslice 7">7</button>
+            <button class="key-btn" data-num="8" aria-label="Číslice 8">8</button>
+            <button class="key-btn" data-num="9" aria-label="Číslice 9">9</button>
+            <button class="key-btn key-op" data-act="PAREN" aria-label="Vložit závorku">( )</button>
+            <button class="key-btn key-op" data-op="*" aria-label="Násobení">×</button>
+
+            <button class="key-btn" data-num="4" aria-label="Číslice 4">4</button>
+            <button class="key-btn" data-num="5" aria-label="Číslice 5">5</button>
+            <button class="key-btn" data-num="6" aria-label="Číslice 6">6</button>
+            <button class="key-btn key-op" data-act="SIGN" aria-label="Změnit znaménko plus nebo mínus">+/−</button>
+            <button class="key-btn key-op" data-op="-" aria-label="Odčítání">−</button>
+
+            <button class="key-btn" data-num="1" aria-label="Číslice 1">1</button>
+            <button class="key-btn" data-num="2" aria-label="Číslice 2">2</button>
+            <button class="key-btn" data-num="3" aria-label="Číslice 3">3</button>
+            <button class="key-btn" data-num="," aria-label="Desetinná čárka">,</button>
+            <button class="key-btn key-op" data-op="+" aria-label="Sčítání">+</button>
+
+            <button class="key-btn" data-num="00" aria-label="Dvě nuly">00</button>
+            <button class="key-btn" data-num="0" aria-label="Číslice 0">0</button>
+            <button class="key-btn key-op" data-act="ANS" aria-label="Vložit předchozí výsledek (Ans)">Ans</button>
+            <button class="key-btn key-eq" data-act="EQ" aria-label="Vypočítat výsledek (=)">=</button>
+          </div>
+
+          <div class="calc-kbd-note">
+            <span>Klávesnice: <strong>0–9</strong>, <strong>+ − × ÷</strong>, <strong>Enter</strong> (=), <strong>Backspace</strong> (⌫), <strong>Esc</strong> (C)</span>
+            <span>Zkratka <strong>/</strong> = vyhledávání</span>
+          </div>
+        </div>
+
+        <!-- History Panel (D3, UC10) -->
+        <aside class="card" aria-label="Historie výpočtů">
+          <div class="panel-head">
+            <h2>Historie výpočtů <span class="d-tag">D3</span></h2>
+            <span style="font-size:0.78rem;color:var(--slate-500);">Kliknutím načtete výsledek</span>
+          </div>
+          <div class="history-list" id="history-list"></div>
+          <button class="btn-secondary" id="clear-history-btn" style="width:100%;" aria-label="Vymazat celou historii výpočtů">
+            🗑 Vymazat historii
+          </button>
+        </aside>
+      </div>
+
+      <!-- Favorites & Frequent Calculators (D4, UC11) -->
+      <div class="section-block">
+        <h2 class="section-title">
+          <span style="color:var(--amber);">★</span> Moje oblíbené a nejčastější kalkulačky
+          <span class="d-tag">D4</span>
+        </h2>
+        <div class="fav-strip" id="home-fav-strip"></div>
+      </div>
+
+      <!-- 5 Categories Quick Overview -->
+      <div class="section-block">
+        <h2 class="section-title">Kategorie specializovaných kalkulaček (151 nástrojů)</h2>
+        <div class="cat-overview-grid" id="home-cat-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: CATEGORY OVERVIEW (WF 2B: D1, D4, D5) ================= -->
+    <section id="view-category" class="view" aria-labelledby="cat-h1">
+      <nav class="breadcrumbs" aria-label="Drobečková navigace">
+        <button data-nav="home">Domů</button>
+        <span aria-hidden="true">›</span>
+        <span class="current" id="cat-breadcrumb">Finanční kalkulačky</span>
+        <span class="d-tag">D4</span>
+      </nav>
+
+      <div class="page-header">
+        <div>
+          <h1 id="cat-h1">Finanční kalkulačky (42)</h1>
+          <p class="page-subtitle" id="cat-subtitle">Přehledné karty s českými vysvětlivkami zkratek, lokálním filtrem a připnutím do Oblíbených.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="topic-chips" id="cat-topic-chips" role="group" aria-label="Filtrovat podle tématu"></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input
+            type="search"
+            id="cat-local-filter"
+            class="local-filter-input"
+            placeholder="Filtrovat v kategorii..."
+            aria-label="Filtrovat kalkulačky v kategorii"
+          />
+          <span class="d-tag">D5</span>
+        </div>
+      </div>
+
+      <div class="calc-cards-grid" id="cat-cards-grid"></div>
+    </section>
+
+    <!-- ================= VIEW 3: CALCULATOR DETAIL (WF 3B: D1, D4, D6) ================= -->
+    <section id="view-detail" class="view" aria-labelledby="detail-h1">
+      <nav class="breadcrumbs" aria-label="Drobečková navigace">
+        <button data-nav="home">Domů</button>
+        <span aria-hidden="true">›</span>
+        <button id="detail-cat-crumb">Ostatní kalkulačky</button>
+        <span aria-hidden="true">›</span>
+        <span class="current" id="detail-name-crumb">Výpočet spotřeby paliva</span>
+        <span class="d-tag">D4</span>
+      </nav>
+
+      <div class="page-header">
+        <div>
+          <h1 id="detail-h1">Výpočet spotřeby paliva a ceny cesty</h1>
+          <p class="page-subtitle" id="detail-subtitle">Přesný výpočet spotřebovaných litrů, celkové ceny i nákladů na 1 km bez rušivých reklam.</p>
+        </div>
+        <button class="detail-fav-btn" id="detail-fav-btn" aria-label="Přepnout stav oblíbené kalkulačky">
+          <span id="detail-fav-star">★</span>
+          <span id="detail-fav-text">V oblíbených</span>
+        </button>
+      </div>
+
+      <div class="detail-grid">
+        <!-- Input Form Card (D6) -->
+        <div class="card">
+          <div class="panel-head">
+            <h2>Vstupní údaje <span style="font-weight:500;color:var(--slate-500);font-size:0.86rem;">(trvalé jednotky)</span> <span class="d-tag">D6</span></h2>
+          </div>
+          <div id="detail-form-fields"></div>
+          <div class="valid-banner" id="detail-valid-banner">✓ Validní vstup · čárka i tečka · živý přepočet</div>
+          <div class="form-actions">
+            <button class="btn-primary" id="detail-calc-btn">Vypočítat</button>
+            <button class="btn-secondary" id="detail-reset-btn">Vymazat</button>
+          </div>
+        </div>
+
+        <!-- Result Panel (D6) -->
+        <div class="result-card" aria-live="polite">
+          <div class="panel-head" style="border-color:#DBEAFE;">
+            <h2>Výsledek výpočtu <span style="font-weight:500;color:var(--slate-500);font-size:0.84rem;">(bez rušivých bannerů)</span> <span class="d-tag">D6</span></h2>
+          </div>
+
+          <div class="result-primary">
+            <div class="result-primary-label" id="res-primary-label">Celkové náklady na cestu</div>
+            <div class="result-primary-val" id="res-primary-val">1 108,58 Kč</div>
+          </div>
+
+          <div id="res-extra-visual"></div>
+          <div class="result-metrics" id="res-metrics"></div>
+
+          <div class="result-actions">
+            <button class="btn-primary" id="res-copy-btn">📋 Kopírovat výsledek</button>
+            <button class="btn-secondary" id="res-share-btn">🔗 Sdílet odkaz</button>
+          </div>
+
+          <details class="formula-box" open>
+            <summary>Použitý vzorec a nápověda</summary>
+            <div class="formula-content" id="res-formula-content"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= HELP MODAL (D3) ================= -->
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="help-modal-title">Nápověda a klávesové zkratky</h3>
+        <button class="btn-secondary" id="close-help-btn" aria-label="Zavřít nápovědu">✕</button>
+      </div>
+      <table class="shortcut-table">
+        <tr><td><kbd>/</kbd></td><td>Aktivovat globální vyhledávání kalkulaček (D1)</td></tr>
+        <tr><td><kbd>0–9</kbd> <kbd>,</kbd> <kbd>.</kbd></td><td>Zadávání čísel (čárka i tečka fungují stejně)</td></tr>
+        <tr><td><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd></td><td>Základní aritmetické operace</td></tr>
+        <tr><td><kbd>Enter</kbd> nebo <kbd>=</kbd></td><td>Vyhodnotit výraz a uložit do historie</td></tr>
+        <tr><td><kbd>Backspace</kbd></td><td>Smazat pouze poslední znak (⌫ – D2)</td></tr>
+        <tr><td><kbd>Delete</kbd></td><td>Vymazat aktuální vstup (CE – D2)</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Vymazat celý výpočet (C) nebo zavřít vyhledávání</td></tr>
+      </table>
+      <p style="font-size:0.83rem;color:var(--slate-600);margin:14px 0 0;">
+        <strong>Tip:</strong> Kliknutím na libovolný řádek v panelu <em>Historie výpočtů</em> vložíte výsledek zpět do kalkulačky. Ve vědeckém režimu přepínejte stupně (<strong>DEG</strong>) a radiány (<strong>RAD</strong>) přímo nad displejem.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= FAVORITES MODAL (D4) ================= -->
+  <div class="modal-backdrop" id="favs-modal" role="dialog" aria-modal="true" aria-labelledby="favs-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="favs-modal-title">★ Moje oblíbené kalkulačky</h3>
+        <button class="btn-secondary" id="close-favs-btn" aria-label="Zavřít oblíbené">✕</button>
+      </div>
+      <div id="favs-modal-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <p style="font-size:0.8rem;color:var(--slate-500);margin:14px 0 0;">
+        Oblíbené položky se ukládají lokálně ve vašem prohlížeči bez nutnosti registrace (UC11).
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast feedback (H#1) -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-msg">Výsledek zkopírován!</span>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>pocitat.cz – Redesign (Funkční prototyp)</strong> · Jan Švagr · EIE61E Interakce člověk a počítač (PEF ČZU v Praze, ZS 2026/2027)</div>
+      <div style="display:flex;gap:14px;">
+        <a href="#nastaveni-cookies" onclick="event.preventDefault();showToast('Nastavení soukromí (opravený český identifikátor #nastaveni-cookies)')">Nastavení cookies</a>
+        <a href="#doporuceni" onclick="event.preventDefault();document.getElementById('toggle-d-tags').click()">Zobrazit štítky D1–D6</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CATALOG DATA (All 5 Categories + Czech explanations D5 + Synonyms D1)
+    // =========================================================================
+    const CATEGORIES = {
+      financni: {
+        id: 'financni',
+        name: 'Finanční kalkulačky',
+        shortName: 'Finanční',
+        totalCount: 42,
+        desc: 'DPH, marže, e-commerce metriky (AOV, CTR, CPC, CLV), investice a podnikání.',
+        topics: ['Vše', 'Daně & DPH', 'E-commerce (AOV, CTR)', 'Investice', 'Podnikání']
+      },
+      fitness: {
+        id: 'fitness',
+        name: 'Fitness a zdravotní kalkulačky',
+        shortName: 'Fitness',
+        totalCount: 18,
+        desc: 'BMI, bazální metabolismus (BMR), ideální váha, kalorický deficit a tepová zóna.',
+        topics: ['Vše', 'Tělesné indexy', 'Kalorie & Výživa', 'Sport']
+      },
+      matematicke: {
+        id: 'matematicke',
+        name: 'Matematické kalkulačky',
+        shortName: 'Matematické',
+        totalCount: 61,
+        desc: 'Procenta, trojčlenka, zlomky, rovnice, dělení jednociferným číslem a statistika.',
+        topics: ['Vše', 'Základní výpočty', 'Geometrie', 'Statistika']
+      },
+      fyzikalni: {
+        id: 'fyzikalni',
+        name: 'Fyzikální kalkulačky',
+        shortName: 'Fyzikální',
+        totalCount: 14,
+        desc: 'Rychlost a dráha, Ohmův zákon, výkon, spotřeba elektřiny a převody jednotek.',
+        topics: ['Vše', 'Elektřina', 'Mechanika', 'Jednotky']
+      },
+      ostatni: {
+        id: 'ostatni',
+        name: 'Doprava, IT a ostatní kalkulačky',
+        shortName: 'Ostatní',
+        totalCount: 16,
+        desc: 'Spotřeba paliva, generátor hesel, GUID/UUID generátor, časové rozdíly a každodenní nástroje.',
+        topics: ['Vše', 'Doprava', 'IT & Bezpečnost', 'Čas & Každodenní']
+      }
+    };
+
+    const CALCULATORS = [
+      // FINANČNÍ (WF 2B exact cards + more)
+      {
+        id: 'dph',
+        name: 'DPH kalkulačka',
+        cat: 'financni',
+        topic: 'Daně & DPH',
+        desc: 'Výpočet ceny s DPH, bez DPH a výše daně (sazby 21 % a 12 %).',
+        keywords: ['dph', 'dan', 'daň', 'faktura', 'cena', '21%', '12%'],
+        implemented: true
+      },
+      {
+        id: 'aov',
+        name: 'AOV – Průměrná objednávka',
+        cat: 'financni',
+        topic: 'E-commerce (AOV, CTR)',
+        desc: 'Průměrná hodnota objednávky v e-shopu (Average Order Value).',
+        keywords: ['aov', 'objednavka', 'eshop', 'e-shop', 'trzby', 'average order value'],
+        implemented: true
+      },
+      {
+        id: 'cagr',
+        name: 'CAGR – Roční míra růstu',
+        cat: 'financni',
+        topic: 'Investice',
+        desc: 'Složená roční míra růstu investice za více období (Compound Annual Growth Rate).',
+        keywords: ['cagr', 'rust', 'růst', 'investice', 'urok', 'vykonnost'],
+        implemented: true
+      },
+      {
+        id: 'ctr',
+        name: 'CTR – Míra prokliku',
+        cat: 'financni',
+        topic: 'E-commerce (AOV, CTR)',
+        desc: 'Poměr kliknutí ku zobrazení online reklamy v procentech (Click-Through Rate).',
+        keywords: ['ctr', 'reklama', 'proklik', 'ppc', 'marketing', 'kliknuti'],
+        implemented: true
+      },
+      {
+        id: 'cpc',
+        name: 'CPC – Cena za proklik',
+        cat: 'financni',
+        topic: 'E-commerce (AOV, CTR)',
+        desc: 'Výpočet průměrné ceny jednoho kliknutí v PPC kampani (Cost Per Click).',
+        keywords: ['cpc', 'ppc', 'cena za klik', 'reklama', 'naklady'],
+        implemented: true
+      },
+      {
+        id: 'clv',
+        name: 'CLV – Hodnota zákazníka',
+        cat: 'financni',
+        topic: 'Podnikání',
+        desc: 'Celková očekávaná tržba od zákazníka za dobu spolupráce (Customer Lifetime Value).',
+        keywords: ['clv', 'ltv', 'zakaznik', 'podnikani', 'hodnota zakaznika'],
+        implemented: true
+      },
+      {
+        id: 'marze',
+        name: 'Marže a obchodní přirážka',
+        cat: 'financni',
+        topic: 'Podnikání',
+        desc: 'Přepočet nákupní a prodejní ceny na procentní marži a přirážku.',
+        keywords: ['marze', 'prirazka', 'zisk', 'obchod', 'eshop'],
+        implemented: true
+      },
+      {
+        id: 'arpu',
+        name: 'ARPU – Výnos na uživatele',
+        cat: 'financni',
+        topic: 'Podnikání',
+        desc: 'Průměrný příjem připadající na jednoho aktivního uživatele (Average Revenue Per User).',
+        keywords: ['arpu', 'vynos', 'uzivatel', 'saas', 'prijem'],
+        implemented: true
+      },
+      {
+        id: 'cogs',
+        name: 'COGS – Náklady prodaného zboží',
+        cat: 'financni',
+        topic: 'Podnikání',
+        desc: 'Přímé náklady na pořízení nebo výrobu prodaného zboží (Cost of Goods Sold).',
+        keywords: ['cogs', 'naklady', 'zbozi', 'sklad', 'ucetnictvi'],
+        implemented: true
+      },
+
+      // DOPRAVA & OSTATNÍ (WF 3B + UC8)
+      {
+        id: 'spotreba-paliva',
+        name: 'Výpočet spotřeby paliva',
+        fullTitle: 'Výpočet spotřeby paliva a ceny cesty',
+        cat: 'ostatni',
+        topic: 'Doprava',
+        desc: 'Výpočet spotřebovaných litrů, celkových nákladů na cestu a ceny za 1 km.',
+        keywords: ['palivo', 'benzin', 'benzín', 'nafta', 'auto', 'cesta', 'spotreba', 'vylet', 'km'],
+        implemented: true
+      },
+      {
+        id: 'generator-hesel',
+        name: 'Generátor bezpečných hesel',
+        cat: 'ostatni',
+        topic: 'IT & Bezpečnost',
+        desc: 'Vytvoření silného náhodného hesla se zvolenou délkou a sadami znaků.',
+        keywords: ['heslo', 'password', 'bezpecnost', 'generator', 'it'],
+        implemented: true
+      },
+      {
+        id: 'guid-generator',
+        name: 'GUID / UUID generátor',
+        cat: 'ostatni',
+        topic: 'IT & Bezpečnost',
+        desc: 'Vygenerování unikátního identifikátoru UUID v4 připraveného ke zkopírování.',
+        keywords: ['guid', 'uuid', 'id', 'identifikator', 'it', 'programovani'],
+        implemented: true
+      },
+
+      // FITNESS (UC5)
+      {
+        id: 'bmi',
+        name: 'BMI kalkulačka',
+        fullTitle: 'Výpočet BMI (Index tělesné hmotnosti)',
+        cat: 'fitness',
+        topic: 'Tělesné indexy',
+        desc: 'Výpočet indexu tělesné hmotnosti z výšky a váhy včetně zdravotní kategorie.',
+        keywords: ['bmi', 'vaha', 'hmotnost', 'vyska', 'zdravi', 'fitness'],
+        implemented: true
+      },
+      {
+        id: 'bmr',
+        name: 'BMR – Bazální metabolismus',
+        cat: 'fitness',
+        topic: 'Kalorie & Výživa',
+        desc: 'Denní klidový energetický výdej organismu v kcal podle rovnice Mifflin-St Jeor.',
+        keywords: ['bmr', 'kalorie', 'metabolismus', 'hubnuti', 'kcal'],
+        implemented: true
+      },
+
+      // MATEMATICKÉ
+      {
+        id: 'procenta',
+        name: 'Výpočet procent a slev',
+        cat: 'matematicke',
+        topic: 'Základní výpočty',
+        desc: 'Kolik je X % z čísla Y, sleva v procentech a procentní rozdíl dvou hodnot.',
+        keywords: ['procenta', 'sleva', 'cast', 'celek', 'matematika'],
+        implemented: true
+      },
+      {
+        id: 'deleni',
+        name: 'Dělení jednociferným číslem',
+        cat: 'matematicke',
+        topic: 'Základní výpočty',
+        desc: 'Celočíselný podíl a zbytek po dělení (opravený český název dle D5).',
+        keywords: ['deleni', 'zbytek', 'podil', 'skola'],
+        implemented: true
+      },
+
+      // FYZIKÁLNÍ
+      {
+        id: 'elektrina',
+        name: 'Spotřeba elektřiny spotřebiče',
+        cat: 'fyzikalni',
+        topic: 'Elektřina',
+        desc: 'Výpočet spotřeby v kWh a ceny provozu spotřebiče podle příkonu a doby běhu.',
+        keywords: ['elektrina', 'kwh', 'prikon', 'watt', 'energie', 'cena'],
+        implemented: true
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE (localStorage for Favorites & History)
+    // =========================================================================
+    const DEFAULT_FAVS = ['dph', 'spotreba-paliva', 'bmi'];
+    const DEFAULT_HISTORY = [
+      { expr: '1 250 × 1,21', result: '1 512,50', raw: 1512.5 },
+      { expr: '450 ÷ 7,2', result: '62,50', raw: 62.5 },
+      { expr: '85 + 15 %', result: '97,75', raw: 97.75 },
+      { expr: '12 × 365', result: '4 380', raw: 4380 }
+    ];
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    function safeSetHash(hash) {
+      try {
+        history.replaceState(null, '', hash);
+      } catch (_) {
+        try { window.location.hash = hash; } catch (__) {}
+      }
+    }
+
+    let favorites = safeLoad('pocitat_favs', [...DEFAULT_FAVS]);
+    let calcHistory = safeLoad('pocitat_history', [...DEFAULT_HISTORY]);
+    let currentCategory = 'financni';
+    let currentTopic = 'Vše';
+    let currentCalcId = 'spotreba-paliva';
+    let searchActiveIdx = -1;
+
+    function saveFavs() {
+      safeSave('pocitat_favs', favorites);
+      updateFavUI();
+    }
+
+    function saveHistory() {
+      safeSave('pocitat_history', calcHistory.slice(0, 25));
+      renderHistory();
+    }
+
+    // Czech number formatting helpers
+    function formatCZ(num, maxDec = 2) {
+      if (!isFinite(num)) return 'Chyba';
+      const rounded = Math.round(num * Math.pow(10, maxDec)) / Math.pow(10, maxDec);
+      return rounded.toLocaleString('cs-CZ', {
+        minimumFractionDigits: Number.isInteger(rounded) ? 0 : Math.min(2, maxDec),
+        maximumFractionDigits: maxDec
+      });
+    }
+
+    function parseNum(str) {
+      if (str === null || str === undefined) return NaN;
+      const cleaned = String(str).trim().replace(/\s+/g, '').replace(',', '.');
+      if (cleaned === '') return NaN;
+      return Number(cleaned);
+    }
+
+    // Toast notification (H#1)
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function copyText(text, msg = 'Výsledek zkopírován do schránky!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      showToast(msg);
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & ROUTING (Hash support for Share Link UC11)
+    // =========================================================================
+    function showView(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('active');
+        if (viewName === 'home' && b.dataset.nav === 'home') b.classList.add('active');
+        if (viewName === 'category' && b.dataset.cat === currentCategory) b.classList.add('active');
+        if (viewName === 'detail') {
+          const c = CALCULATORS.find(x => x.id === currentCalcId);
+          if (c && b.dataset.cat === c.cat) b.classList.add('active');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openHome() {
+      safeSetHash('#home');
+      showView('home');
+      renderHomeExtras();
+    }
+
+    function openCategory(catId) {
+      if (!CATEGORIES[catId]) catId = 'financni';
+      currentCategory = catId;
+      currentTopic = 'Vše';
+      document.getElementById('cat-local-filter').value = '';
+      safeSetHash('#cat/' + catId);
+      renderCategoryView();
+      showView('category');
+    }
+
+    function openCalculator(calcId, prefillParams = null) {
+      const calc = CALCULATORS.find(c => c.id === calcId);
+      if (!calc) return;
+      if (!calc.implemented) {
+        showToast(`"${calc.name}" je v plné verzi – v prototypu zkuste např. Spotřeba paliva, DPH, BMI, AOV, CTR, Heslo.`);
+        return;
+      }
+      currentCalcId = calcId;
+      if (!prefillParams) {
+        safeSetHash('#calc/' + calcId);
+      }
+      renderDetailView(calc, prefillParams);
+      showView('detail');
+    }
+
+    // =========================================================================
+    // 4. GLOBAL SEARCH WITH AUTOCOMPLETE (D1, UC9)
+    // =========================================================================
+    const searchInput = document.getElementById('global-search');
+    const searchDropdown = document.getElementById('search-dropdown');
+
+    function getSearchMatches(q) {
+      const norm = q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (!norm) return CALCULATORS.filter(c => c.implemented).slice(0, 6);
+      return CALCULATORS.filter(c => {
+        const hay = (c.name + ' ' + c.desc + ' ' + (c.keywords || []).join(' ') + ' ' + CATEGORIES[c.cat].name)
+          .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return hay.includes(norm);
+      }).slice(0, 8);
+    }
+
+    function renderSearchDropdown() {
+      const matches = getSearchMatches(searchInput.value);
+      searchActiveIdx = matches.length ? 0 : -1;
+      if (!matches.length) {
+        searchDropdown.innerHTML = '<div class="search-empty">Žádná kalkulačka neodpovídá hledání. Zkuste „palivo“, „DPH“, „BMI“ nebo „heslo“.</div>';
+      } else {
+        searchDropdown.innerHTML = matches.map((c, idx) => `
+          <button class="search-item ${idx === 0 ? 'active' : ''}" data-calc-id="${c.id}" role="option">
+            <div class="search-item-top">
+              <span class="search-item-title">${c.name}</span>
+              <span class="search-item-cat">${CATEGORIES[c.cat].shortName}</span>
+            </div>
+            <div class="search-item-desc">${c.desc}</div>
+          </button>
+        `).join('');
+        searchDropdown.querySelectorAll('.search-item').forEach(btn => {
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            searchDropdown.classList.remove('open');
+            searchInput.blur();
+            openCalculator(btn.dataset.calcId);
+          });
+        });
+      }
+      searchDropdown.classList.add('open');
+    }
+
+    searchInput.addEventListener('focus', renderSearchDropdown);
+    searchInput.addEventListener('input', renderSearchDropdown);
+    searchInput.addEventListener('blur', () => setTimeout(() => searchDropdown.classList.remove('open'), 150));
+
+    searchInput.addEventListener('keydown', (e) => {
+      const items = searchDropdown.querySelectorAll('.search-item');
+      if (e.key === 'Escape') {
+        searchDropdown.classList.remove('open');
+        searchInput.blur();
+        return;
+      }
+      if (!items.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        searchActiveIdx = (searchActiveIdx + 1) % items.length;
+        items.forEach((el, i) => el.classList.toggle('active', i === searchActiveIdx));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        searchActiveIdx = (searchActiveIdx - 1 + items.length) % items.length;
+        items.forEach((el, i) => el.classList.toggle('active', i === searchActiveIdx));
+      } else if (e.key === 'Enter' && searchActiveIdx >= 0) {
+        e.preventDefault();
+        const id = items[searchActiveIdx].dataset.calcId;
+        searchDropdown.classList.remove('open');
+        searchInput.blur();
+        openCalculator(id);
+      }
+    });
+
+    // =========================================================================
+    // 5. MAIN CALCULATOR ENGINE (Standard + Scientific, D2, D3, UC1-UC3, UC10)
+    // =========================================================================
+    const calcState = {
+      exprDisplay: '1 250 × 1,21 =',
+      tokens: [], // expression tokens like ['1250', '*', '1.21']
+      current: '1512.50',
+      justEvaluated: true,
+      lastAns: 1512.5,
+      degMode: true,
+      sciOpen: false
+    };
+
+    const elExpr = document.getElementById('calc-expr');
+    const elVal = document.getElementById('calc-value');
+    const elCalcErr = document.getElementById('calc-error');
+
+    function showCalcError(msg) {
+      elCalcErr.textContent = msg;
+      elCalcErr.classList.add('visible');
+    }
+
+    function clearCalcError() {
+      elCalcErr.classList.remove('visible');
+    }
+
+    function prettyOp(op) {
+      return { '*': '×', '/': '÷', '-': '−', '+': '+', '^': '^' }[op] || op;
+    }
+
+    function formatDisplayNumber(str) {
+      if (str === '' || str === '-') return str || '0';
+      if (str.endsWith('.')) {
+        const base = Number(str.slice(0, -1));
+        return (isFinite(base) ? base.toLocaleString('cs-CZ') : str.slice(0, -1)) + ',';
+      }
+      if (str.includes('.')) {
+        const [intPart, decPart] = str.split('.');
+        const intFmt = intPart === '-0' ? '-0' : Number(intPart).toLocaleString('cs-CZ');
+        return intFmt + ',' + decPart;
+      }
+      const n = Number(str);
+      return isFinite(n) ? n.toLocaleString('cs-CZ') : str;
+    }
+
+    function updateCalcDisplay() {
+      if (calcState.justEvaluated) {
+        elExpr.textContent = calcState.exprDisplay;
+      } else {
+        const parts = calcState.tokens.map(t => (['+', '-', '*', '/', '^'].includes(t) ? prettyOp(t) : t.replace('.', ',')));
+        elExpr.textContent = parts.join(' ') || '0';
+      }
+      elVal.textContent = formatDisplayNumber(calcState.current);
+    }
+
+    function calcInputNum(val) {
+      clearCalcError();
+      const ch = val === ',' ? '.' : val;
+      if (calcState.justEvaluated) {
+        calcState.tokens = [];
+        calcState.current = ch === '.' ? '0.' : (ch === '00' ? '0' : ch);
+        calcState.justEvaluated = false;
+      } else {
+        if (ch === '.' && calcState.current.includes('.')) return;
+        if (calcState.current === '0' && ch !== '.') {
+          calcState.current = ch === '00' ? '0' : ch;
+        } else {
+          calcState.current += ch;
+        }
+      }
+      updateCalcDisplay();
+    }
+
+    function calcInputOp(op) {
+      clearCalcError();
+      if (calcState.justEvaluated) {
+        calcState.tokens = [calcState.current, op];
+        calcState.current = '0';
+        calcState.justEvaluated = false;
+      } else {
+        if (calcState.current !== '' && !(calcState.current === '0' && calcState.tokens.length && ['+', '-', '*', '/', '^'].includes(calcState.tokens[calcState.tokens.length - 1]))) {
+          calcState.tokens.push(calcState.current);
+          calcState.tokens.push(op);
+          calcState.current = '0';
+        } else if (calcState.tokens.length && ['+', '-', '*', '/', '^'].includes(calcState.tokens[calcState.tokens.length - 1])) {
+          calcState.tokens[calcState.tokens.length - 1] = op;
+        } else {
+          calcState.tokens.push(calcState.current || '0', op);
+          calcState.current = '0';
+        }
+      }
+      updateCalcDisplay();
+    }
+
+    function safeEvalExpression(tokens) {
+      // Converts token array into safe JS arithmetic expression
+      const jsExpr = tokens.map(t => (t === '^' ? '**' : t)).join(' ');
+      if (!/^[0-9+\-*/().\s*]+$/.test(jsExpr)) throw new Error('Neplatný matematický výraz.');
+      const res = Function('"use strict"; return (' + jsExpr + ');')();
+      if (!isFinite(res)) throw new Error('Nelze dělit nulou nebo je výsledek mimo rozsah – opravte vstup pomocí ⌫ nebo CE.');
+      return res;
+    }
+
+    function calcEvaluate() {
+      clearCalcError();
+      const allTokens = [...calcState.tokens];
+      if (!calcState.justEvaluated) {
+        allTokens.push(calcState.current || '0');
+      } else {
+        return;
+      }
+      // Balance open parentheses automatically
+      let openCount = 0;
+      allTokens.forEach(t => { if (t === '(') openCount++; if (t === ')') openCount--; });
+      while (openCount > 0) { allTokens.push(')'); openCount--; }
+
+      try {
+        const res = safeEvalExpression(allTokens);
+        const rounded = Math.round(res * 1e10) / 1e10;
+        const prettyExpr = allTokens.map(t => (['+', '-', '*', '/', '^'].includes(t) ? prettyOp(t) : formatDisplayNumber(t))).join(' ');
+        calcState.exprDisplay = prettyExpr + ' =';
+        calcState.current = String(rounded);
+        calcState.lastAns = rounded;
+        calcState.tokens = [];
+        calcState.justEvaluated = true;
+        updateCalcDisplay();
+
+        calcHistory.unshift({
+          expr: prettyExpr,
+          result: formatCZ(rounded, 4),
+          raw: rounded
+        });
+        saveHistory();
+      } catch (err) {
+        showCalcError(err.message || 'Chyba ve výpočtu – zkontrolujte výraz nebo použijte ⌫.');
+      }
+    }
+
+    function calcAction(act) {
+      clearCalcError();
+      if (act === 'C') {
+        calcState.tokens = [];
+        calcState.current = '0';
+        calcState.exprDisplay = '';
+        calcState.justEvaluated = false;
+      } else if (act === 'CE') {
+        calcState.current = '0';
+        if (calcState.justEvaluated) {
+          calcState.exprDisplay = '';
+          calcState.justEvaluated = false;
+        }
+      } else if (act === 'BACK') {
+        if (calcState.justEvaluated) {
+          calcState.justEvaluated = false;
+          calcState.exprDisplay = '';
+        }
+        if (calcState.current.length > 1) {
+          calcState.current = calcState.current.slice(0, -1);
+          if (calcState.current === '-') calcState.current = '0';
+        } else {
+          calcState.current = '0';
+        }
+      } else if (act === 'SIGN') {
+        if (calcState.current !== '0') {
+          calcState.current = calcState.current.startsWith('-') ? calcState.current.slice(1) : '-' + calcState.current;
+        }
+      } else if (act === 'PCT') {
+        const val = Number(calcState.current);
+        if (calcState.tokens.length >= 2 && ['+', '-'].includes(calcState.tokens[calcState.tokens.length - 1])) {
+          const base = Number(calcState.tokens[calcState.tokens.length - 2]);
+          if (isFinite(base)) {
+            calcState.current = String(Math.round((base * val / 100) * 1e10) / 1e10);
+          }
+        } else {
+          calcState.current = String(val / 100);
+        }
+      } else if (act === 'PAREN') {
+        if (calcState.justEvaluated) {
+          calcState.tokens = ['('];
+          calcState.current = '0';
+          calcState.justEvaluated = false;
+        } else {
+          const opens = calcState.tokens.filter(t => t === '(').length;
+          const closes = calcState.tokens.filter(t => t === ')').length;
+          if (opens > closes && calcState.current !== '0') {
+            calcState.tokens.push(calcState.current, ')');
+            calcState.current = '';
+          } else {
+            calcState.tokens.push('(');
+          }
+        }
+      } else if (act === 'ANS') {
+        calcState.current = String(calcState.lastAns);
+        calcState.justEvaluated = false;
+      } else if (act === 'EQ') {
+        calcEvaluate();
+        return;
+      }
+      updateCalcDisplay();
+    }
+
+    function calcSci(fn) {
+      clearCalcError();
+      const x = Number(calcState.current);
+      if (fn === 'pi') { calcState.current = String(Math.round(Math.PI * 1e8) / 1e8); calcState.justEvaluated = false; updateCalcDisplay(); return; }
+      if (fn === 'e') { calcState.current = String(Math.round(Math.E * 1e8) / 1e8); calcState.justEvaluated = false; updateCalcDisplay(); return; }
+      if (fn === 'pow') { calcInputOp('^'); return; }
+
+      const rad = calcState.degMode ? (x * Math.PI / 180) : x;
+      let res, label;
+      try {
+        if (fn === 'sin') { res = Math.sin(rad); label = `sin(${formatDisplayNumber(calcState.current)}${calcState.degMode ? '°' : ' rad'})`; }
+        else if (fn === 'cos') { res = Math.cos(rad); label = `cos(${formatDisplayNumber(calcState.current)}${calcState.degMode ? '°' : ' rad'})`; }
+        else if (fn === 'tan') { res = Math.tan(rad); label = `tan(${formatDisplayNumber(calcState.current)}${calcState.degMode ? '°' : ' rad'})`; }
+        else if (fn === 'log') {
+          if (x <= 0) throw new Error('Logaritmus je definován pouze pro kladná čísla (x > 0).');
+          res = Math.log10(x); label = `log(${formatDisplayNumber(calcState.current)})`;
+        } else if (fn === 'ln') {
+          if (x <= 0) throw new Error('Přirozený logaritmus je definován pouze pro kladná čísla (x > 0).');
+          res = Math.log(x); label = `ln(${formatDisplayNumber(calcState.current)})`;
+        } else if (fn === 'sqrt') {
+          if (x < 0) throw new Error('Druhou odmocninu nelze v reálných číslech spočítat ze záporného čísla.');
+          res = Math.sqrt(x); label = `√(${formatDisplayNumber(calcState.current)})`;
+        } else if (fn === 'sq') {
+          res = x * x; label = `(${formatDisplayNumber(calcState.current)})²`;
+        } else if (fn === 'inv') {
+          if (x === 0) throw new Error('Nelze dělit nulou (1 / 0 není definováno).');
+          res = 1 / x; label = `1 ÷ ${formatDisplayNumber(calcState.current)}`;
+        } else if (fn === 'fact') {
+          if (!Number.isInteger(x) || x < 0 || x > 170) throw new Error('Faktoriál lze vypočítat jen pro celá čísla 0 až 170.');
+          res = 1; for (let i = 2; i <= x; i++) res *= i;
+          label = `${x}!`;
+        }
+        const rounded = Math.round(res * 1e10) / 1e10;
+        calcState.exprDisplay = label + ' =';
+        calcState.current = String(rounded);
+        calcState.lastAns = rounded;
+        calcState.tokens = [];
+        calcState.justEvaluated = true;
+        updateCalcDisplay();
+        calcHistory.unshift({ expr: label, result: formatCZ(rounded, 4), raw: rounded });
+        saveHistory();
+      } catch (err) {
+        showCalcError(err.message);
+      }
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      if (!calcHistory.length) {
+        list.innerHTML = '<div class="history-empty">Zatím žádné výpočty.<br>Po stisknutí <strong>=</strong> se sem výsledek automaticky uloží.</div>';
+        return;
+      }
+      list.innerHTML = calcHistory.map((h, i) => `
+        <button class="history-item" data-hist-idx="${i}" aria-label="Načíst výsledek ${h.result}">
+          <div>
+            <div class="history-expr">${h.expr} =</div>
+            <div class="history-res">${h.result}</div>
+          </div>
+          <span style="font-size:0.78rem;color:var(--primary);font-weight:700;">Načíst ↩</span>
+        </button>
+      `).join('');
+      list.querySelectorAll('.history-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = calcHistory[Number(btn.dataset.histIdx)];
+          calcState.current = String(item.raw);
+          calcState.justEvaluated = false;
+          updateCalcDisplay();
+          showToast(`Načtena hodnota ${item.result} do kalkulačky`);
+        });
+      });
+    }
+
+    // Calculator button listeners
+    document.querySelectorAll('.key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.num !== undefined) calcInputNum(btn.dataset.num);
+        else if (btn.dataset.op !== undefined) calcInputOp(btn.dataset.op);
+        else if (btn.dataset.act !== undefined) calcAction(btn.dataset.act);
+      });
+    });
+
+    document.querySelectorAll('.sci-btn').forEach(btn => {
+      btn.addEventListener('click', () => calcSci(btn.dataset.sci));
+    });
+
+    document.getElementById('tab-standard').addEventListener('click', () => {
+      calcState.sciOpen = false;
+      document.getElementById('tab-standard').classList.add('active');
+      document.getElementById('tab-scientific').classList.remove('active');
+      document.getElementById('sci-grid').classList.remove('open');
+      document.getElementById('deg-rad-btn').classList.remove('visible');
+    });
+
+    document.getElementById('tab-scientific').addEventListener('click', () => {
+      calcState.sciOpen = true;
+      document.getElementById('tab-scientific').classList.add('active');
+      document.getElementById('tab-standard').classList.remove('active');
+      document.getElementById('sci-grid').classList.add('open');
+      document.getElementById('deg-rad-btn').classList.add('visible');
+    });
+
+    document.getElementById('deg-rad-btn').addEventListener('click', (e) => {
+      calcState.degMode = !calcState.degMode;
+      e.currentTarget.textContent = calcState.degMode ? 'Úhly: DEG' : 'Úhly: RAD';
+      showToast(calcState.degMode ? 'Přepnuto na stupně (DEG)' : 'Přepnuto na radiány (RAD)');
+    });
+
+    document.getElementById('copy-calc-btn').addEventListener('click', () => {
+      copyText(elVal.textContent, `Výsledek ${elVal.textContent} zkopírován!`);
+    });
+
+    document.getElementById('clear-history-btn').addEventListener('click', () => {
+      calcHistory = [];
+      saveHistory();
+      showToast('Historie výpočtů byla vymazána');
+    });
+
+    // Global Keyboard Shortcuts (D1 '/', D2 Backspace/CE/C/Enter)
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement.tagName;
+      const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      if (e.key === '/' && !isInput) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        document.getElementById('help-modal').classList.remove('open');
+        document.getElementById('favs-modal').classList.remove('open');
+        if (!isInput && document.getElementById('view-home').classList.contains('active')) {
+          calcAction('C');
+        }
+        return;
+      }
+
+      if (isInput || !document.getElementById('view-home').classList.contains('active')) return;
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); calcInputNum(e.key); }
+      else if (e.key === ',' || e.key === '.') { e.preventDefault(); calcInputNum(','); }
+      else if (['+', '-', '*', '/'].includes(e.key)) { e.preventDefault(); calcInputOp(e.key); }
+      else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcAction('EQ'); }
+      else if (e.key === 'Backspace') { e.preventDefault(); calcAction('BACK'); }
+      else if (e.key === 'Delete') { e.preventDefault(); calcAction('CE'); }
+    });
+
+    // =========================================================================
+    // 6. HOME FAVORITES & CATEGORIES + FAVORITES MANAGEMENT (D4, UC11)
+    // =========================================================================
+    function toggleFavorite(calcId) {
+      const idx = favorites.indexOf(calcId);
+      const calc = CALCULATORS.find(c => c.id === calcId);
+      if (idx >= 0) {
+        favorites.splice(idx, 1);
+        showToast(`Odebráno z oblíbených: ${calc?.name || ''}`);
+      } else {
+        favorites.push(calcId);
+        showToast(`★ Přidáno do oblíbených: ${calc?.name || ''}`);
+      }
+      saveFavs();
+    }
+
+    function updateFavUI() {
+      document.getElementById('fav-count-label').textContent = `(${favorites.length})`;
+      renderHomeExtras();
+      if (document.getElementById('view-category').classList.contains('active')) renderCategoryCards();
+      if (document.getElementById('view-detail').classList.contains('active')) updateDetailFavBtn();
+    }
+
+    function renderHomeExtras() {
+      const strip = document.getElementById('home-fav-strip');
+      const pinned = favorites.map(id => CALCULATORS.find(c => c.id === id)).filter(Boolean);
+      const quickDefaults = ['generator-hesel', 'procenta'].map(id => CALCULATORS.find(c => c.id === id)).filter(c => c && !favorites.includes(c.id));
+      const items = [...pinned, ...quickDefaults];
+
+      strip.innerHTML = items.map(c => {
+        const isFav = favorites.includes(c.id);
+        return `
+          <button class="fav-pill" data-open-calc="${c.id}">
+            ${isFav ? '<span class="star" aria-hidden="true">★</span>' : '<span style="color:var(--slate-500);">↗</span>'}
+            <span>${c.name}</span>
+          </button>
+        `;
+      }).join('');
+      strip.querySelectorAll('[data-open-calc]').forEach(b => {
+        b.addEventListener('click', () => openCalculator(b.dataset.openCalc));
+      });
+
+      const catGrid = document.getElementById('home-cat-grid');
+      catGrid.innerHTML = Object.values(CATEGORIES).map(cat => `
+        <button class="cat-tile" data-open-cat="${cat.id}">
+          <div class="cat-tile-head">
+            <span class="cat-tile-title">${cat.shortName}</span>
+            <span class="cat-count">${cat.totalCount}</span>
+          </div>
+          <p class="cat-tile-desc">${cat.desc}</p>
+        </button>
+      `).join('');
+      catGrid.querySelectorAll('[data-open-cat]').forEach(b => {
+        b.addEventListener('click', () => openCategory(b.dataset.openCat));
+      });
+    }
+
+    // =========================================================================
+    // 7. CATEGORY VIEW (WF 2B: D4, D5)
+    // =========================================================================
+    function renderCategoryView() {
+      const cat = CATEGORIES[currentCategory];
+      document.getElementById('cat-breadcrumb').textContent = cat.name;
+      document.getElementById('cat-h1').textContent = `${cat.name} (${cat.totalCount})`;
+      document.getElementById('cat-subtitle').textContent = cat.desc;
+
+      const chipsEl = document.getElementById('cat-topic-chips');
+      chipsEl.innerHTML = cat.topics.map(t => `
+        <button class="chip ${t === currentTopic ? 'active' : ''}" data-topic="${t}">${t}</button>
+      `).join('');
+      chipsEl.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentTopic = btn.dataset.topic;
+          chipsEl.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x.dataset.topic === currentTopic));
+          renderCategoryCards();
+        });
+      });
+
+      renderCategoryCards();
+    }
+
+    function renderCategoryCards() {
+      const q = document.getElementById('cat-local-filter').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const list = CALCULATORS.filter(c => {
+        if (c.cat !== currentCategory) return false;
+        if (currentTopic !== 'Vše' && c.topic !== currentTopic) return false;
+        if (!q) return true;
+        const hay = (c.name + ' ' + c.desc + ' ' + (c.keywords || []).join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return hay.includes(q);
+      });
+
+      const grid = document.getElementById('cat-cards-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--slate-500);">V této kategorii nebyl nalezen žádný odpovídající nástroj.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(c => {
+        const isFav = favorites.includes(c.id);
+        return `
+          <article class="calc-card" data-card-calc="${c.id}" tabindex="0" role="button" aria-label="Otevřít ${c.name}">
+            <div>
+              <div class="calc-card-top">
+                <span class="calc-card-tag">${c.topic}</span>
+                <button class="star-btn ${isFav ? 'starred' : ''}" data-star-id="${c.id}" aria-label="${isFav ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}" title="Oblíbené">
+                  ${isFav ? '★' : '☆'}
+                </button>
+              </div>
+              <h3>${c.name}</h3>
+              <p>${c.desc}</p>
+            </div>
+            <div class="calc-card-foot">
+              <span>${c.implemented ? 'Otevřít kalkulačku →' : 'Ukázková karta v přehledu'}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(btn.dataset.starId);
+        });
+      });
+
+      grid.querySelectorAll('.calc-card').forEach(card => {
+        card.addEventListener('click', () => openCalculator(card.dataset.cardCalc));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCalculator(card.dataset.cardCalc); }
+        });
+      });
+    }
+
+    document.getElementById('cat-local-filter').addEventListener('input', renderCategoryCards);
+
+    // =========================================================================
+    // 8. SPECIALIZED CALCULATORS (WF 3B + All Implemented UC5-UC8, D6)
+    // =========================================================================
+    const CALC_SPECS = {
+      'spotreba-paliva': {
+        fields: [
+          { id: 'dist', label: 'Ujetá vzdálenost', unit: 'km', def: '450', min: 0.01, err: 'Zadejte kladnou vzdálenost v km (větší než 0).' },
+          { id: 'cons', label: 'Průměrná spotřeba paliva', unit: 'l/100km', def: '6,5', min: 0.01, err: 'Zadejte kladnou spotřebu paliva v l/100km.' },
+          { id: 'price', label: 'Cena paliva', unit: 'Kč/l', def: '37,90', min: 0.01, err: 'Zadejte kladnou cenu paliva za 1 litr v Kč.' }
+        ],
+        compute(v) {
+          const liters = (v.dist / 100) * v.cons;
+          const total = liters * v.price;
+          const perKm = total / v.dist;
+          return {
+            primaryLabel: 'Celkové náklady na cestu',
+            primaryVal: `${formatCZ(total, 2)} Kč`,
+            metrics: [
+              { label: 'Spotřebováno paliva', val: `${formatCZ(liters, 2)} litrů` },
+              { label: 'Cena za 1 km', val: `${formatCZ(perKm, 2)} Kč / km` }
+            ],
+            copyText: `Spotřeba paliva (${formatCZ(v.dist)} km): ${formatCZ(liters, 2)} l, celkem ${formatCZ(total, 2)} Kč (${formatCZ(perKm, 2)} Kč/km)`,
+            formula: `Spotřeba = (vzdálenost ÷ 100) × průměrná spotřeba\n         = (${formatCZ(v.dist)} ÷ 100) × ${formatCZ(v.cons)} = ${formatCZ(liters, 2)} l\n\nCena cesty = spotřeba × cena za 1 litr\n           = ${formatCZ(liters, 2)} × ${formatCZ(v.price, 2)} = ${formatCZ(total, 2)} Kč`
+          };
+        }
+      },
+      'dph': {
+        fields: [
+          { id: 'amount', label: 'Částka (základ bez DPH)', unit: 'Kč', def: '1 250', min: 0, err: 'Zadejte nezápornou částku v Kč.' },
+          { id: 'rate', label: 'Sazba DPH', unit: '%', def: '21', type: 'select', options: [{ v: '21', t: '21 % (základní sazba)' }, { v: '12', t: '12 % (snížená sazba)' }] }
+        ],
+        compute(v) {
+          const tax = v.amount * (v.rate / 100);
+          const total = v.amount + tax;
+          return {
+            primaryLabel: `Cena celkem s DPH (${v.rate} %)`,
+            primaryVal: `${formatCZ(total, 2)} Kč`,
+            metrics: [
+              { label: 'Základ bez DPH', val: `${formatCZ(v.amount, 2)} Kč` },
+              { label: 'Výše DPH', val: `${formatCZ(tax, 2)} Kč` }
+            ],
+            copyText: `DPH ${v.rate} %: základ ${formatCZ(v.amount, 2)} Kč + DPH ${formatCZ(tax, 2)} Kč = ${formatCZ(total, 2)} Kč`,
+            formula: `DPH = základ × (sazba ÷ 100) = ${formatCZ(v.amount, 2)} × ${v.rate / 100} = ${formatCZ(tax, 2)} Kč\nCena s DPH = ${formatCZ(v.amount, 2)} + ${formatCZ(tax, 2)} = ${formatCZ(total, 2)} Kč`
+          };
+        }
+      },
+      'bmi': {
+        fields: [
+          { id: 'height', label: 'Tělesná výška', unit: 'cm', def: '178', min: 50, max: 260, err: 'Zadejte reálnou výšku v cm (50–260).' },
+          { id: 'weight', label: 'Tělesná hmotnost', unit: 'kg', def: '76', min: 15, max: 350, err: 'Zadejte reálnou hmotnost v kg (15–350).' }
+        ],
+        compute(v) {
+          const hm = v.height / 100;
+          const bmi = v.weight / (hm * hm);
+          let cat = 'Normální váha', color = '#059669';
+          if (bmi < 18.5) { cat = 'Podváha'; color = '#0891B2'; }
+          else if (bmi < 25) { cat = 'Normální váha'; color = '#059669'; }
+          else if (bmi < 30) { cat = 'Nadváha'; color = '#D97706'; }
+          else { cat = 'Obezita'; color = '#DC2626'; }
+          const pct = Math.max(2, Math.min(98, ((bmi - 14) / (36 - 14)) * 100));
+          const idealMin = 18.5 * hm * hm, idealMax = 24.9 * hm * hm;
+          return {
+            primaryLabel: 'Vaše hodnota BMI',
+            primaryVal: `${formatCZ(bmi, 1)} (${cat})`,
+            extraHtml: `
+              <div class="bmi-scale">
+                <div class="bmi-bar"><div class="bmi-marker" style="left:${pct}%;background:${color};"></div></div>
+                <div class="bmi-labels"><span>Podváha (&lt;18,5)</span><span>Norma (18,5–25)</span><span>Nadváha (25–30)</span><span>Obezita (30+)</span></div>
+              </div>
+            `,
+            metrics: [
+              { label: 'Zdravotní kategorie', val: cat },
+              { label: 'Ideální rozmezí váhy', val: `${formatCZ(idealMin, 0)}–${formatCZ(idealMax, 0)} kg` }
+            ],
+            copyText: `BMI: ${formatCZ(bmi, 1)} (${cat}), výška ${v.height} cm, hmotnost ${v.weight} kg`,
+            formula: `BMI = hmotnost (kg) ÷ výška (m)²\n    = ${formatCZ(v.weight, 1)} ÷ (${formatCZ(hm, 2)})² = ${formatCZ(bmi, 2)}`
+          };
+        }
+      },
+      'aov': {
+        fields: [
+          { id: 'rev', label: 'Celkové tržby e-shopu', unit: 'Kč', def: '185 000', min: 0, err: 'Zadejte nezáporné tržby v Kč.' },
+          { id: 'orders', label: 'Počet objednávek', unit: 'ks', def: '124', min: 1, err: 'Zadejte alespoň 1 objednávku.' }
+        ],
+        compute(v) {
+          const aov = v.rev / v.orders;
+          return {
+            primaryLabel: 'AOV – Průměrná hodnota objednávky',
+            primaryVal: `${formatCZ(aov, 2)} Kč`,
+            metrics: [
+              { label: 'Celkové tržby', val: `${formatCZ(v.rev, 0)} Kč` },
+              { label: 'Počet objednávek', val: `${formatCZ(v.orders, 0)} ks` }
+            ],
+            copyText: `AOV: ${formatCZ(aov, 2)} Kč (tržby ${formatCZ(v.rev, 0)} Kč / ${formatCZ(v.orders, 0)} objednávek)`,
+            formula: `AOV = celkové tržby ÷ počet objednávek\n    = ${formatCZ(v.rev, 0)} ÷ ${formatCZ(v.orders, 0)} = ${formatCZ(aov, 2)} Kč`
+          };
+        }
+      },
+      'ctr': {
+        fields: [
+          { id: 'clicks', label: 'Počet kliknutí na reklamu', unit: 'kliků', def: '340', min: 0, err: 'Zadejte nezáporný počet kliknutí.' },
+          { id: 'imps', label: 'Počet zobrazení (impresí)', unit: 'zobr.', def: '12 500', min: 1, err: 'Počet zobrazení musí být větší než 0.' }
+        ],
+        compute(v) {
+          const ctr = (v.clicks / v.imps) * 100;
+          return {
+            primaryLabel: 'CTR – Míra prokliku',
+            primaryVal: `${formatCZ(ctr, 2)} %`,
+            metrics: [
+              { label: 'Kliknutí', val: `${formatCZ(v.clicks, 0)}` },
+              { label: 'Zobrazení', val: `${formatCZ(v.imps, 0)}` }
+            ],
+            copyText: `CTR: ${formatCZ(ctr, 2)} % (${formatCZ(v.clicks, 0)} kliknutí / ${formatCZ(v.imps, 0)} zobrazení)`,
+            formula: `CTR = (počet kliknutí ÷ počet zobrazení) × 100\n    = (${formatCZ(v.clicks, 0)} ÷ ${formatCZ(v.imps, 0)}) × 100 = ${formatCZ(ctr, 2)} %`
+          };
+        }
+      },
+      'cpc': {
+        fields: [
+          { id: 'cost', label: 'Celkové náklady kampaně', unit: 'Kč', def: '4 800', min: 0, err: 'Zadejte nezáporné náklady v Kč.' },
+          { id: 'clicks', label: 'Počet kliknutí', unit: 'kliků', def: '600', min: 1, err: 'Počet kliknutí musí být alespoň 1.' }
+        ],
+        compute(v) {
+          const cpc = v.cost / v.clicks;
+          return {
+            primaryLabel: 'CPC – Průměrná cena za proklik',
+            primaryVal: `${formatCZ(cpc, 2)} Kč`,
+            metrics: [
+              { label: 'Cena za 100 kliků', val: `${formatCZ(cpc * 100, 0)} Kč` },
+              { label: 'Celkový rozpočet', val: `${formatCZ(v.cost, 0)} Kč` }
+            ],
+            copyText: `CPC: ${formatCZ(cpc, 2)} Kč (${formatCZ(v.cost, 0)} Kč / ${formatCZ(v.clicks, 0)} kliknutí)`,
+            formula: `CPC = celkové náklady ÷ počet kliknutí\n    = ${formatCZ(v.cost, 0)} ÷ ${formatCZ(v.clicks, 0)} = ${formatCZ(cpc, 2)} Kč`
+          };
+        }
+      },
+      'cagr': {
+        fields: [
+          { id: 'start', label: 'Počáteční hodnota investice', unit: 'Kč', def: '100 000', min: 0.01, err: 'Počáteční hodnota musí být větší než 0.' },
+          { id: 'end', label: 'Konečná hodnota investice', unit: 'Kč', def: '148 000', min: 0.01, err: 'Konečná hodnota musí být větší než 0.' },
+          { id: 'years', label: 'Počet let', unit: 'let', def: '5', min: 0.1, err: 'Zadejte kladný počet let.' }
+        ],
+        compute(v) {
+          const cagr = (Math.pow(v.end / v.start, 1 / v.years) - 1) * 100;
+          const totalPct = ((v.end - v.start) / v.start) * 100;
+          return {
+            primaryLabel: 'CAGR – Složená roční míra růstu',
+            primaryVal: `${formatCZ(cagr, 2)} % p.a.`,
+            metrics: [
+              { label: 'Celkový výnos', val: `${formatCZ(totalPct, 2)} %` },
+              { label: 'Čistý zisk', val: `${formatCZ(v.end - v.start, 0)} Kč` }
+            ],
+            copyText: `CAGR: ${formatCZ(cagr, 2)} % p.a. (${formatCZ(v.start, 0)} Kč -> ${formatCZ(v.end, 0)} Kč za ${v.years} let)`,
+            formula: `CAGR = ((konečná ÷ počáteční)^(1 ÷ roky) − 1) × 100\n     = ((${formatCZ(v.end, 0)} ÷ ${formatCZ(v.start, 0)})^(1 ÷ ${v.years}) − 1) × 100 = ${formatCZ(cagr, 2)} %`
+          };
+        }
+      },
+      'clv': {
+        fields: [
+          { id: 'aov', label: 'Průměrná hodnota objednávky (AOV)', unit: 'Kč', def: '1 490', min: 0.01, err: 'Zadejte kladnou hodnotu objednávky.' },
+          { id: 'freq', label: 'Nákupů za rok', unit: '×/rok', def: '4', min: 0.1, err: 'Zadejte kladný počet nákupů za rok.' },
+          { id: 'years', label: 'Průměrná délka věrnosti zákazníka', unit: 'let', def: '3', min: 0.1, err: 'Zadejte kladnou dobu v letech.' }
+        ],
+        compute(v) {
+          const clv = v.aov * v.freq * v.years;
+          return {
+            primaryLabel: 'CLV – Celoživotní hodnota zákazníka',
+            primaryVal: `${formatCZ(clv, 0)} Kč`,
+            metrics: [
+              { label: 'Roční tržba na zákazníka', val: `${formatCZ(v.aov * v.freq, 0)} Kč` },
+              { label: 'Celkem objednávek', val: `${formatCZ(v.freq * v.years, 1)} ks` }
+            ],
+            copyText: `CLV: ${formatCZ(clv, 0)} Kč (AOV ${formatCZ(v.aov, 0)} Kč × ${v.freq}/rok × ${v.years} let)`,
+            formula: `CLV = AOV × počet nákupů za rok × délka spolupráce\n    = ${formatCZ(v.aov, 0)} × ${v.freq} × ${v.years} = ${formatCZ(clv, 0)} Kč`
+          };
+        }
+      },
+      'marze': {
+        fields: [
+          { id: 'buy', label: 'Nákupní cena (bez DPH)', unit: 'Kč', def: '600', min: 0.01, err: 'Zadejte kladnou nákupní cenu.' },
+          { id: 'sell', label: 'Prodejní cena (bez DPH)', unit: 'Kč', def: '950', min: 0.01, err: 'Zadejte kladnou prodejní cenu.' }
+        ],
+        compute(v) {
+          const profit = v.sell - v.buy;
+          const margin = (profit / v.sell) * 100;
+          const markup = (profit / v.buy) * 100;
+          return {
+            primaryLabel: 'Obchodní marže',
+            primaryVal: `${formatCZ(margin, 2)} %`,
+            metrics: [
+              { label: 'Obchodní přirážka', val: `${formatCZ(markup, 2)} %` },
+              { label: 'Zisk na 1 kusu', val: `${formatCZ(profit, 2)} Kč` }
+            ],
+            copyText: `Marže: ${formatCZ(margin, 2)} %, přirážka: ${formatCZ(markup, 2)} %, zisk: ${formatCZ(profit, 2)} Kč`,
+            formula: `Marže = ((prodejní − nákupní) ÷ prodejní) × 100 = ${formatCZ(margin, 2)} %\nPřirážka = ((prodejní − nákupní) ÷ nákupní) × 100 = ${formatCZ(markup, 2)} %`
+          };
+        }
+      },
+      'procenta': {
+        fields: [
+          { id: 'base', label: 'Základní hodnota (100 %)', unit: 'jednotek', def: '2 400', min: 0, err: 'Zadejte nezáporný základ.' },
+          { id: 'pct', label: 'Procento', unit: '%', def: '15', min: 0, err: 'Zadejte nezáporná procenta.' }
+        ],
+        compute(v) {
+          const part = v.base * (v.pct / 100);
+          return {
+            primaryLabel: `${formatCZ(v.pct)} % z hodnoty ${formatCZ(v.base)}`,
+            primaryVal: `${formatCZ(part, 2)}`,
+            metrics: [
+              { label: `Po slevě (−${formatCZ(v.pct)} %)`, val: `${formatCZ(v.base - part, 2)}` },
+              { label: `Po navýšení (+${formatCZ(v.pct)} %)`, val: `${formatCZ(v.base + part, 2)}` }
+            ],
+            copyText: `${formatCZ(v.pct)} % z ${formatCZ(v.base)} = ${formatCZ(part, 2)}`,
+            formula: `Část = základ × (procento ÷ 100) = ${formatCZ(v.base)} × ${v.pct / 100} = ${formatCZ(part, 2)}`
+          };
+        }
+      },
+      'elektrina': {
+        fields: [
+          { id: 'watts', label: 'Příkon spotřebiče', unit: 'W', def: '2 000', min: 1, err: 'Zadejte kladný příkon ve Wattech.' },
+          { id: 'hours', label: 'Doba provozu', unit: 'hodin', def: '3,5', min: 0.01, err: 'Zadejte kladnou dobu provozu.' },
+          { id: 'kwhPrice', label: 'Cena za 1 kWh', unit: 'Kč/kWh', def: '6,50', min: 0.01, err: 'Zadejte kladnou cenu elektřiny.' }
+        ],
+        compute(v) {
+          const kwh = (v.watts / 1000) * v.hours;
+          const cost = kwh * v.kwhPrice;
+          return {
+            primaryLabel: 'Celková cena provozu',
+            primaryVal: `${formatCZ(cost, 2)} Kč`,
+            metrics: [
+              { label: 'Spotřebovaná energie', val: `${formatCZ(kwh, 2)} kWh` },
+              { label: 'Cena za 1 hodinu', val: `${formatCZ((v.watts / 1000) * v.kwhPrice, 2)} Kč/hod` }
+            ],
+            copyText: `Spotřeba elektřiny: ${formatCZ(kwh, 2)} kWh, celkem ${formatCZ(cost, 2)} Kč`,
+            formula: `Energie (kWh) = (příkon ÷ 1000) × hodiny = ${formatCZ(kwh, 2)} kWh\nCena = ${formatCZ(kwh, 2)} × ${formatCZ(v.kwhPrice, 2)} = ${formatCZ(cost, 2)} Kč`
+          };
+        }
+      },
+      'generator-hesel': {
+        isGenerator: true,
+        fields: [
+          { id: 'len', label: 'Délka hesla', unit: 'znaků', def: '16', min: 6, max: 64, err: 'Zadejte délku hesla mezi 6 a 64 znaky.' }
+        ],
+        checkboxes: [
+          { id: 'upper', label: 'Velká písmena (A–Z)', checked: true },
+          { id: 'lower', label: 'Malá písmena (a–z)', checked: true },
+          { id: 'digits', label: 'Číslice (0–9)', checked: true },
+          { id: 'symbols', label: 'Speciální znaky (!@#$%&*)', checked: true }
+        ],
+        compute(v, checks) {
+          let pool = '';
+          if (checks.upper) pool += 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+          if (checks.lower) pool += 'abcdefghijkmnopqrstuvwxyz';
+          if (checks.digits) pool += '23456789';
+          if (checks.symbols) pool += '!@#$%&*?-_';
+          if (!pool) pool = 'abcdefghijkmnopqrstuvwxyz23456789';
+          const len = Math.round(v.len);
+          let pwd = '';
+          const arr = new Uint32Array(len);
+          crypto.getRandomValues(arr);
+          for (let i = 0; i < len; i++) pwd += pool[arr[i] % pool.length];
+          const entropy = Math.round(len * Math.log2(pool.length));
+          const strength = entropy >= 80 ? 'Velmi silné' : (entropy >= 55 ? 'Silné' : 'Střední');
+          return {
+            primaryLabel: 'Vygenerované bezpečné heslo',
+            primaryVal: pwd,
+            metrics: [
+              { label: 'Odhadovaná síla', val: strength },
+              { label: 'Entropie hesla', val: `~${entropy} bitů` }
+            ],
+            copyText: pwd,
+            formula: `Kryptograficky bezpečné generování v prohlížeči (window.crypto.getRandomValues).\nPočet možných znaků na pozici: ${pool.length}, délka: ${len} znaků.`
+          };
+        }
+      },
+      'arpu': {
+        fields: [
+          { id: 'rev', label: 'Celkové měsíční tržby', unit: 'Kč', def: '240 000', min: 0, err: 'Zadejte nezáporné tržby v Kč.' },
+          { id: 'users', label: 'Počet aktivních uživatelů', unit: 'uživ.', def: '800', min: 1, err: 'Zadejte alespoň 1 aktivního uživatele.' }
+        ],
+        compute(v) {
+          const arpu = v.rev / v.users;
+          return {
+            primaryLabel: 'ARPU – Průměrný výnos na uživatele',
+            primaryVal: `${formatCZ(arpu, 2)} Kč`,
+            metrics: [
+              { label: 'Roční výnos / uživ.', val: `${formatCZ(arpu * 12, 0)} Kč` },
+              { label: 'Aktivní uživatelé', val: `${formatCZ(v.users, 0)}` }
+            ],
+            copyText: `ARPU: ${formatCZ(arpu, 2)} Kč (${formatCZ(v.rev, 0)} Kč / ${formatCZ(v.users, 0)} uživatelů)`,
+            formula: `ARPU = celkové tržby ÷ počet uživatelů = ${formatCZ(v.rev, 0)} ÷ ${formatCZ(v.users, 0)} = ${formatCZ(arpu, 2)} Kč`
+          };
+        }
+      },
+      'cogs': {
+        fields: [
+          { id: 'start', label: 'Počáteční stav zásob', unit: 'Kč', def: '120 000', min: 0, err: 'Zadejte nezápornou hodnotu zásob.' },
+          { id: 'buy', label: 'Nákupy zboží v období', unit: 'Kč', def: '85 000', min: 0, err: 'Zadejte nezáporné nákupy.' },
+          { id: 'end', label: 'Konečný stav zásob', unit: 'Kč', def: '95 000', min: 0, err: 'Zadejte nezáporný konečný stav zásob.' }
+        ],
+        compute(v) {
+          const cogs = v.start + v.buy - v.end;
+          return {
+            primaryLabel: 'COGS – Náklady prodaného zboží',
+            primaryVal: `${formatCZ(cogs, 0)} Kč`,
+            metrics: [
+              { label: 'Změna stavu zásob', val: `${formatCZ(v.end - v.start, 0)} Kč` },
+              { label: 'Celkem k dispozici', val: `${formatCZ(v.start + v.buy, 0)} Kč` }
+            ],
+            copyText: `COGS: ${formatCZ(cogs, 0)} Kč`,
+            formula: `COGS = počáteční zásoby + nákupy − konečné zásoby\n     = ${formatCZ(v.start, 0)} + ${formatCZ(v.buy, 0)} − ${formatCZ(v.end, 0)} = ${formatCZ(cogs, 0)} Kč`
+          };
+        }
+      },
+      'bmr': {
+        fields: [
+          { id: 'sex', label: 'Pohlaví', unit: 'M/Ž', def: 'm', type: 'select', options: [{ v: 'm', t: 'Muž' }, { v: 'f', t: 'Žena' }] },
+          { id: 'weight', label: 'Hmotnost', unit: 'kg', def: '76', min: 20, max: 300, err: 'Zadejte reálnou hmotnost v kg.' },
+          { id: 'height', label: 'Výška', unit: 'cm', def: '178', min: 80, max: 250, err: 'Zadejte reálnou výšku v cm.' },
+          { id: 'age', label: 'Věk', unit: 'let', def: '22', min: 10, max: 110, err: 'Zadejte věk mezi 10 a 110 lety.' }
+        ],
+        compute(v) {
+          const bmr = 10 * v.weight + 6.25 * v.height - 5 * v.age + (v.sex === 'm' ? 5 : -161);
+          return {
+            primaryLabel: 'BMR – Bazální metabolismus (klidový výdej)',
+            primaryVal: `${formatCZ(bmr, 0)} kcal / den`,
+            metrics: [
+              { label: 'Sedavý režim (×1,2)', val: `${formatCZ(bmr * 1.2, 0)} kcal` },
+              { label: 'Aktivní režim (×1,55)', val: `${formatCZ(bmr * 1.55, 0)} kcal` }
+            ],
+            copyText: `BMR: ${formatCZ(bmr, 0)} kcal/den`,
+            formula: `Mifflin-St Jeor: 10×váha + 6,25×výška − 5×věk ${v.sex === 'm' ? '+ 5' : '− 161'} = ${formatCZ(bmr, 0)} kcal/den`
+          };
+        }
+      },
+      'deleni': {
+        fields: [
+          { id: 'a', label: 'Dělenec (celé číslo)', unit: 'a', def: '137', min: 0, err: 'Zadejte nezáporné celé číslo.' },
+          { id: 'b', label: 'Dělitel (1–9)', unit: 'b', def: '7', min: 1, max: 9, err: 'Zadejte jednociferného dělitele od 1 do 9.' }
+        ],
+        compute(v) {
+          const a = Math.floor(v.a), b = Math.floor(v.b);
+          const q = Math.floor(a / b), r = a % b;
+          return {
+            primaryLabel: `Výsledek dělení ${a} ÷ ${b}`,
+            primaryVal: `${q} (zbytek ${r})`,
+            metrics: [
+              { label: 'Celočíselný podíl', val: `${q}` },
+              { label: 'Desetinný výsledek', val: `${formatCZ(a / b, 4)}` }
+            ],
+            copyText: `${a} ÷ ${b} = ${q}, zbytek ${r}`,
+            formula: `${a} = ${q} × ${b} + ${r}  (přesný podíl: ${formatCZ(a / b, 4)})`
+          };
+        }
+      },
+      'guid-generator': {
+        isGenerator: true,
+        fields: [
+          { id: 'fmt', label: 'Formát identifikátoru', unit: 'UUID v4', def: 'lower', type: 'select', options: [
+            { v: 'lower', t: 'Standardní (malá písmena)' },
+            { v: 'upper', t: 'VELKÁ PÍSMENA' },
+            { v: 'compact', t: 'Bez pomlček (32 znaků)' },
+            { v: 'braces', t: 'Ve složených závorkách {…}' }
+          ]}
+        ],
+        compute(v) {
+          let g = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+            const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+          }));
+          if (v.fmt === 'upper') g = g.toUpperCase();
+          else if (v.fmt === 'compact') g = g.replace(/-/g, '');
+          else if (v.fmt === 'braces') g = `{${g.toUpperCase()}}`;
+          return {
+            primaryLabel: 'Vygenerovaný GUID / UUID v4',
+            primaryVal: g,
+            metrics: [
+              { label: 'Standard', val: 'RFC 4122 (v4)' },
+              { label: 'Délka řetězce', val: `${g.length} znaků` }
+            ],
+            copyText: g,
+            formula: `Náhodný 128bitový unikátní identifikátor (verze 4) generovaný lokálně v prohlížeči.`
+          };
+        }
+      }
+    };
+
+    let lastDetailResult = null;
+
+    function updateDetailFavBtn() {
+      const btn = document.getElementById('detail-fav-btn');
+      const isFav = favorites.includes(currentCalcId);
+      btn.classList.toggle('starred', isFav);
+      document.getElementById('detail-fav-star').textContent = isFav ? '★' : '☆';
+      document.getElementById('detail-fav-text').textContent = isFav ? 'V oblíbených' : 'Přidat do oblíbených';
+    }
+
+    function renderDetailView(calc, prefillParams = null) {
+      const cat = CATEGORIES[calc.cat];
+      const spec = CALC_SPECS[calc.id];
+      document.getElementById('detail-cat-crumb').textContent = cat.name;
+      document.getElementById('detail-cat-crumb').onclick = () => openCategory(cat.id);
+      document.getElementById('detail-name-crumb').textContent = calc.name;
+      document.getElementById('detail-h1').textContent = calc.fullTitle || calc.name;
+      document.getElementById('detail-subtitle').textContent = calc.desc;
+      document.getElementById('detail-calc-btn').textContent = spec.isGenerator ? 'Vygenerovat nové' : 'Vypočítat';
+      updateDetailFavBtn();
+
+      const fieldsWrap = document.getElementById('detail-form-fields');
+      let html = spec.fields.map(f => {
+        const initialVal = (prefillParams && prefillParams.get(f.id) !== null) ? prefillParams.get(f.id) : f.def;
+        if (f.type === 'select') {
+          return `
+            <div class="form-group">
+              <label for="fld-${f.id}">${f.label}<span class="req">*</span></label>
+              <div class="input-unit-wrap" id="wrap-${f.id}">
+                <select id="fld-${f.id}" data-field-id="${f.id}">
+                  ${f.options.map(o => `<option value="${o.v}" ${o.v === initialVal ? 'selected' : ''}>${o.t}</option>`).join('')}
+                </select>
+                <span class="unit-badge">${f.unit}</span>
+              </div>
+              <div class="field-error" id="err-${f.id}"></div>
+            </div>
+          `;
+        }
+        return `
+          <div class="form-group">
+            <label for="fld-${f.id}">${f.label}<span class="req">*</span></label>
+            <div class="input-unit-wrap" id="wrap-${f.id}">
+              <input type="text" inputmode="decimal" id="fld-${f.id}" data-field-id="${f.id}" value="${initialVal}" autocomplete="off" />
+              <span class="unit-badge">${f.unit}</span>
+            </div>
+            <div class="field-error" id="err-${f.id}"></div>
+          </div>
+        `;
+      }).join('');
+
+      if (spec.checkboxes) {
+        html += `<div class="form-group"><label>Povolené znaky</label><div class="checkbox-row">` +
+          spec.checkboxes.map(cb => `
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-${cb.id}" ${cb.checked ? 'checked' : ''} />
+              <span>${cb.label}</span>
+            </label>
+          `).join('') + `</div></div>`;
+      }
+
+      fieldsWrap.innerHTML = html;
+
+      fieldsWrap.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('input', () => evaluateDetail(spec));
+        el.addEventListener('change', () => evaluateDetail(spec));
+      });
+
+      evaluateDetail(spec);
+    }
+
+    function evaluateDetail(spec) {
+      const vals = {};
+      let valid = true;
+
+      spec.fields.forEach(f => {
+        const el = document.getElementById('fld-' + f.id);
+        const wrap = document.getElementById('wrap-' + f.id);
+        const errEl = document.getElementById('err-' + f.id);
+        if (f.type === 'select') {
+          vals[f.id] = isNaN(Number(el.value)) ? el.value : Number(el.value);
+          return;
+        }
+        const n = parseNum(el.value);
+        const ok = !isNaN(n) && (f.min === undefined || n >= f.min) && (f.max === undefined || n <= f.max);
+        if (!ok) {
+          valid = false;
+          wrap.classList.add('invalid');
+          errEl.textContent = f.err;
+          errEl.classList.add('visible');
+        } else {
+          wrap.classList.remove('invalid');
+          errEl.classList.remove('visible');
+          vals[f.id] = n;
+        }
+      });
+
+      const checks = {};
+      if (spec.checkboxes) {
+        spec.checkboxes.forEach(cb => { checks[cb.id] = document.getElementById('chk-' + cb.id).checked; });
+      }
+
+      const banner = document.getElementById('detail-valid-banner');
+      if (!valid) {
+        banner.className = 'valid-banner has-error';
+        banner.textContent = '⚠ Opravte zvýrazněné pole – ostatní zadané hodnoty zůstávají zachovány.';
+        return;
+      }
+
+      banner.className = 'valid-banner';
+      banner.textContent = spec.isGenerator
+        ? '✓ Validní nastavení · generováno bezpečně v prohlížeči'
+        : '✓ Validní vstup · čárka i tečka · živý přepočet';
+
+      const res = spec.compute(vals, checks);
+      lastDetailResult = { res, vals };
+
+      document.getElementById('res-primary-label').textContent = res.primaryLabel;
+      document.getElementById('res-primary-val').textContent = res.primaryVal;
+      document.getElementById('res-extra-visual').innerHTML = res.extraHtml || '';
+      document.getElementById('res-metrics').innerHTML = res.metrics.map(m => `
+        <div class="metric-box">
+          <div class="metric-label">${m.label}</div>
+          <div class="metric-val">${m.val}</div>
+        </div>
+      `).join('');
+      document.getElementById('res-formula-content').innerHTML = res.formula.replace(/\n/g, '<br>');
+    }
+
+    document.getElementById('detail-fav-btn').addEventListener('click', () => toggleFavorite(currentCalcId));
+
+    document.getElementById('detail-calc-btn').addEventListener('click', () => {
+      const spec = CALC_SPECS[currentCalcId];
+      if (spec) evaluateDetail(spec);
+      showToast(spec?.isGenerator ? 'Vygenerována nová hodnota' : 'Výpočet aktualizován');
+    });
+
+    document.getElementById('detail-reset-btn').addEventListener('click', () => {
+      const spec = CALC_SPECS[currentCalcId];
+      if (!spec) return;
+      spec.fields.forEach(f => {
+        const el = document.getElementById('fld-' + f.id);
+        if (el) el.value = f.def;
+      });
+      evaluateDetail(spec);
+      showToast('Formulář vrácen na výchozí hodnoty');
+    });
+
+    document.getElementById('res-copy-btn').addEventListener('click', () => {
+      if (lastDetailResult) copyText(lastDetailResult.res.copyText, 'Výsledek zkopírován do schránky!');
+    });
+
+    document.getElementById('res-share-btn').addEventListener('click', () => {
+      const spec = CALC_SPECS[currentCalcId];
+      if (!spec) return;
+      const params = new URLSearchParams();
+      spec.fields.forEach(f => {
+        const el = document.getElementById('fld-' + f.id);
+        if (el) params.set(f.id, el.value);
+      });
+      const shareHash = `#calc/${currentCalcId}?${params.toString()}`;
+      safeSetHash(shareHash);
+      const fullUrl = window.location.href;
+      copyText(fullUrl, '🔗 Odkaz s předvyplněným výpočtem zkopírován!');
+    });
+
+    // =========================================================================
+    // 9. HEADER NAV, MODALS, D1-D6 BADGES & INIT
+    // =========================================================================
+    document.getElementById('brand-home-btn').addEventListener('click', openHome);
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.nav === 'home') openHome();
+        else openCategory(btn.dataset.cat);
+      });
+    });
+
+    document.getElementById('open-help-btn').addEventListener('click', () => {
+      document.getElementById('help-modal').classList.add('open');
+    });
+    document.getElementById('close-help-btn').addEventListener('click', () => {
+      document.getElementById('help-modal').classList.remove('open');
+    });
+    document.getElementById('help-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'help-modal') e.target.classList.remove('open');
+    });
+
+    document.getElementById('open-favs-btn').addEventListener('click', () => {
+      const listEl = document.getElementById('favs-modal-list');
+      const items = favorites.map(id => CALCULATORS.find(c => c.id === id)).filter(Boolean);
+      if (!items.length) {
+        listEl.innerHTML = '<p style="color:var(--slate-500);text-align:center;">Zatím nemáte žádné oblíbené kalkulačky. Přidejte je kliknutím na hvězdičku ☆.</p>';
+      } else {
+        listEl.innerHTML = items.map(c => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border-light);border-radius:9px;background:var(--bg-page);">
+            <button data-modal-open="${c.id}" style="border:none;background:transparent;text-align:left;cursor:pointer;flex:1;">
+              <div style="font-weight:800;color:var(--navy);">${c.name}</div>
+              <div style="font-size:0.8rem;color:var(--slate-600);">${c.desc}</div>
+            </button>
+            <button class="star-btn starred" data-modal-unstar="${c.id}" aria-label="Odebrat z oblíbených">★</button>
+          </div>
+        `).join('');
+        listEl.querySelectorAll('[data-modal-open]').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('favs-modal').classList.remove('open');
+            openCalculator(b.dataset.modalOpen);
+          });
+        });
+        listEl.querySelectorAll('[data-modal-unstar]').forEach(b => {
+          b.addEventListener('click', () => {
+            toggleFavorite(b.dataset.modalUnstar);
+            document.getElementById('open-favs-btn').click();
+          });
+        });
+      }
+      document.getElementById('favs-modal').classList.add('open');
+    });
+
+    document.getElementById('close-favs-btn').addEventListener('click', () => {
+      document.getElementById('favs-modal').classList.remove('open');
+    });
+    document.getElementById('favs-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'favs-modal') e.target.classList.remove('open');
+    });
+
+    document.getElementById('toggle-d-tags').addEventListener('click', (e) => {
+      const on = document.body.classList.toggle('show-d-tags');
+      e.currentTarget.classList.toggle('active', on);
+      showToast(on ? 'Zobrazeny štítky doporučení D1–D6' : 'Štítky D1–D6 skryty');
+    });
+
+    function initFromHash() {
+      const hash = window.location.hash || '#home';
+      if (hash.startsWith('#cat/')) {
+        openCategory(hash.slice(5));
+      } else if (hash.startsWith('#calc/')) {
+        const [pathPart, queryPart] = hash.slice(6).split('?');
+        const params = queryPart ? new URLSearchParams(queryPart) : null;
+        openCalculator(pathPart, params);
+      } else {
+        openHome();
+      }
+    }
+
+    // Boot
+    updateCalcDisplay();
+    renderHistory();
+    updateFavUI();
+    initFromHash();
+    window.addEventListener('hashchange', initFromHash);
+  </script>
+</body>
+</html>
